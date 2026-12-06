@@ -564,3 +564,4 @@ fb177812 2026-10-24 ppu lifter: the WebAssembly helper forms (478c03fd) only wit
 8f392873 2026-10-26 cellSaveData: a shared save folder that cannot be made falls back to the install's own savedata
 a4ca7bab 2026-10-26 cellSaveData: take a shared save folder at process start (session lock + import before the title runs)
 1cf8753d 2026-10-26 cellSaveData: the UTF-8 comment names the example users without a full path (the release's machine-path rule refuses "C:\Users\<name>" in shipped sources); comment only
+c3918ada 2026-12-05 rsx live draw: cube faces start 128-byte aligned after their whole mip chain (Project 8 Plus issue 2)

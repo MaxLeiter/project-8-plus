@@ -395,7 +395,7 @@ class PlayWorkspace(Workspace):
             if ui.button("Play original", "secondary", icon="disc-3", size="lg", disabled=running, shortcut="Pad Y",
                          tooltip_="The unmodified game: no mods, stock settings. Good for checking whether a mod "
                                    "causes a problem.") or (not running and not imgui.is_any_item_active() and
-                                                          imgui.is_key_pressed(imgui.Key.gamepad_face_up, False)):
+                                                          app.pad.open and imgui.is_key_pressed(imgui.Key.gamepad_face_up, False)):
                 self.launch(app, "vanilla")
         if preparing:
             row.item(T.CONTROL_H["lg"])

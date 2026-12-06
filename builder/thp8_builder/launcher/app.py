@@ -19,6 +19,7 @@ from .. import VERSION
 from .core import hdclient, looks
 from .core.context import Context
 from .core.jobs import Jobs
+from .padgate import PadGate
 
 # (key, module, class): add a line to add a page. A page that fails to import is left out of the window and reported
 # in the log; the others keep working. "create" is the editor (thp8-mod tools/editor), present when it is installed.
@@ -60,6 +61,11 @@ class App:
         self.hd = None                         # the background HD job's watcher (core/hdclient.py), one per install
         self._hd_inst = None
         self._hd_look_t = 0.0
+        self.pad = PadGate()
+
+    def pad_tick(self):
+        """Before each frame: the controller drives the launcher only in front and with no game running (padgate.py)."""
+        self.pad.apply(getattr(self.pages.get("play"), "proc", None) is not None)
 
     def refresh_env(self):
         """Environment the tools of the download read: where the player's own name dictionary was made."""
@@ -332,7 +338,7 @@ class App:
         # gamepad shoulder buttons walk the pages (the Play page is made for a controller)
         l1 = imgui.is_key_pressed(imgui.Key.gamepad_l1, False)
         r1 = imgui.is_key_pressed(imgui.Key.gamepad_r1, False)
-        if (l1 or r1) and not imgui.is_any_item_active():
+        if (l1 or r1) and self.pad.open and not imgui.is_any_item_active():
             order = [w.key for w in self.nav if not (w.needs_install and not self.ctx.installed)]
             if order:
                 i = order.index(self.current) if self.current in order else 0
@@ -522,6 +528,7 @@ def run(argv=None):
         for w in app.pages.values():
             w.shutdown()
         app.jobs.shutdown()
+    params.callbacks.pre_new_frame = app.pad_tick
     params.callbacks.show_gui = gui
     params.callbacks.before_exit = quitting
     if shot_path:
